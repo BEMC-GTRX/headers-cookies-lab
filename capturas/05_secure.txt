@@ -1,0 +1,3 @@
+$ curl -i -d "..." http://lab.local/login      # petición SIN cifrar
+modo inseguro -> Set-Cookie: sid=852ec6b111966b53f2582d0f2aff8a03; Path=/
+modo seguro   -> (nada: el atributo Secure impide enviarla por HTTP)
