@@ -1,4 +1,4 @@
-$ curl -v https://lab.local/
+$ curl -v --cacert ca.crt https://lab.local/ -o /dev/null
 > GET / HTTP/1.1
 > Host: lab.local
 > User-Agent: curl/8.5.0

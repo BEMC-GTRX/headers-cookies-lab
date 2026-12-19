@@ -1,4 +1,7 @@
-ca.key
-ca.srl
+# generados por lab.sh / demo.sh
+.run/
+ca.crt
+cookies.txt
+cookies_seguro.txt
 *.pyc
 __pycache__/
