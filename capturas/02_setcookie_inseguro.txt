@@ -1,3 +1,3 @@
-$ curl -i -d "user=ana&pass=ana123" https://lab.local/login
+$ curl -i --cacert ca.crt -c cookies.txt -d "user=ana&pass=ana123" https://lab.local/login
 HTTP/1.1 200 OK
-Set-Cookie: sid=2c1887382b908b753f2ff5420e0efda4; Path=/
+Set-Cookie: sid=31a5ac79c5dfae4a83687da233ef4f6c; Path=/

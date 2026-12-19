@@ -1,3 +1,17 @@
-$ curl -i -d "..." http://lab.local/login      # petición SIN cifrar
-modo inseguro -> Set-Cookie: sid=852ec6b111966b53f2582d0f2aff8a03; Path=/
-modo seguro   -> (nada: el atributo Secure impide enviarla por HTTP)
+# a) MODO INSEGURO, login por HTTP: la cookie viaja en claro
+$ curl -s -i -d "user=ana&pass=ana123" http://lab.local/login
+HTTP/1.1 200 OK
+Set-Cookie: sid=2a18bda150606f7ad1eb98f6b764290d; Path=/
+# b) MODO SEGURO, login por HTTP: el servidor no da cookie, solo redirige a HTTPS
+$ curl -s -i -d "user=ana&pass=ana123" http://lab.local/login
+HTTP/1.1 308 Permanent Redirect
+Location: https://lab.local/login
+# c) Lo que hace Secure en el CLIENTE: con la cookie guardada por HTTPS,
+#    una petición por HTTP no la envía (no aparece ninguna línea '> Cookie:')
+$ curl -s --cacert ca.crt -c cookies_seguro.txt -d "user=ana&pass=ana123" https://lab.local/login -o /dev/null && grep -c sid cookies_seguro.txt
+cookies guardadas: 1
+$ curl -s -v -b cookies_seguro.txt http://lab.local/perfil -o /dev/null
+> GET /perfil HTTP/1.1
+$ curl -s -v --cacert ca.crt -b cookies_seguro.txt https://lab.local/perfil -o /dev/null
+> GET /perfil HTTP/1.1
+> Cookie: sid=...

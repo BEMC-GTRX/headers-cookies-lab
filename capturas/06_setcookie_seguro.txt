@@ -1,2 +1,2 @@
-$ curl -i -d "user=ana&pass=ana123" https://lab.local/login
-Set-Cookie: sid=5483fde416434dc3e9849ec55ed95ce7; Path=/; HttpOnly; Secure; SameSite=Lax
+$ curl -s -i --cacert ca.crt -d "user=ana&pass=ana123" https://lab.local/login
+Set-Cookie: sid=3c1e4ad197528aaf07070b33f497cae5; Path=/; HttpOnly; Secure; SameSite=Lax

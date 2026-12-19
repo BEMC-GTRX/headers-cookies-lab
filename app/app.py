@@ -2,11 +2,14 @@
 """Local Tech Lab - Headers y Cookies.
 App web mínima (solo biblioteca estándar) detrás de nginx.
 
-LAB_MODE=inseguro -> cookie de sesión SIN atributos de seguridad
-LAB_MODE=seguro   -> cookie con HttpOnly; Secure; SameSite=Lax
+LAB_MODE=inseguro -> cookie de sesión SIN atributos de seguridad; acepta login por HTTP
+LAB_MODE=seguro   -> cookie con HttpOnly; Secure; SameSite=Lax, y por HTTP solo redirige
+                     a HTTPS (nunca envía la cookie por un canal sin cifrar)
 
-AVISO: /buscar tiene un XSS reflejado A PROPÓSITO en ambos modos, para mostrar
-que HttpOnly protege la cookie aunque exista el fallo. Úsalo solo en local.
+AVISO: /buscar tiene un XSS reflejado A PROPÓSITO en ambos modos, para mostrar que
+HttpOnly impide que JavaScript LEA la cookie aunque exista el fallo. Ojo: el XSS sigue
+pudiendo hacer peticiones como la víctima (el navegador adjunta la cookie igual).
+Úsalo solo en local.
 """
 import html, os, secrets
 from http.cookies import SimpleCookie
@@ -50,7 +53,23 @@ class H(BaseHTTPRequestHandler):
         if self.command != "HEAD":      # HEAD: solo headers, sin cuerpo
             self.wfile.write(data)
 
+    def por_http_en_modo_seguro(self):
+        """En modo seguro, una petición que llegó por HTTP solo recibe una redirección.
+
+        El atributo Secure es una orden para el NAVEGADOR (no enviar la cookie por HTTP y
+        rechazar una cookie Secure que llegue por HTTP). No impide que el SERVIDOR mande
+        el Set-Cookie por HTTP: eso lo tiene que evitar el propio servidor, como aquí.
+        """
+        if MODE == "seguro" and self.headers.get("X-Forwarded-Proto") == "http":
+            host = self.headers.get("Host", "lab.local")
+            # 308 = redirección permanente que conserva el método (POST sigue siendo POST)
+            self.send(308, '<div class="card">Usa HTTPS</div>', [("Location", f"https://{host}{self.path}")])
+            return True
+        return False
+
     def do_GET(self):
+        if self.por_http_en_modo_seguro():
+            return
         u = urlparse(self.path)
         if u.path == "/":
             who = self.user()
@@ -73,6 +92,8 @@ class H(BaseHTTPRequestHandler):
     do_HEAD = do_GET                    # para que funcione curl -I
 
     def do_POST(self):
+        if self.por_http_en_modo_seguro():
+            return
         if urlparse(self.path).path != "/login":
             return self.send(404, '<div class="card">404</div>')
         n = int(self.headers.get("Content-Length", 0))
