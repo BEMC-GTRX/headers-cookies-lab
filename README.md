@@ -37,7 +37,7 @@ curl --cacert ca.crt https://lab.local/
 
 Credenciales de prueba: usuaria **`ana`**, clave **`ana123`**.
 
-### Confiar la CA del lab en el navegador (opcional)
+### Hacer que el navegador confíe en la CA del lab (opcional)
 
 Para abrir `https://lab.local` sin la advertencia de certificado, importa `ca.crt` como autoridad de confianza:
 
@@ -49,7 +49,7 @@ Para abrir `https://lab.local` sin la advertencia de certificado, importa `ca.cr
   ```
   (o `chrome://settings/certificates` → Administrar certificados → Autoridades → Importar). En Ubuntu, Chromium instalado como **snap** usa otra carpeta (`~/snap/chromium/current/.pki/nssdb`); ahí es más fácil importarla desde la pantalla de ajustes.
 
-La CA del lab lleva una **restricción de nombres** (`nameConstraints`): solo puede firmar certificados para `lab.local`, `evil.local` y sus subdominios (por ejemplo `x.lab.local`); un certificado para cualquier otro dominio (por ejemplo `google.com`) no es válido. Al terminar, `sudo ./lab.sh limpiar` y borra la CA del navegador.
+La CA del lab lleva una **restricción de nombres** (`nameConstraints`): solo puede firmar certificados para `lab.local`, `evil.local` y sus subdominios (por ejemplo `x.lab.local`); un certificado para cualquier otro dominio (por ejemplo `google.com`) no es válido. Al terminar, ejecuta `sudo ./lab.sh limpiar` y borra la CA del navegador.
 
 > Si prefieres no tocar el navegador, todo el lab funciona por terminal con `curl --cacert ca.crt`.
 
